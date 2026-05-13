@@ -19,16 +19,16 @@ function SurePetcarePetFlap(log, accessory, device, session, config) {
         .on('get', this._getLockState.bind(this));
 
     //add battery service if needed
-    this.battery = this.accessory.getService(global.Service.BatteryService);
-    if(this.battery == undefined) {
-        this.accessory.addService(global.Service.BatteryService);
-        this.battery = this.accessory.getService(global.Service.BatteryService);
+    this.battery = this.accessory.getService(global.Service.Battery);
+    if (this.battery == undefined) {
+        this.accessory.addService(global.Service.Battery);
+        this.battery = this.accessory.getService(global.Service.Battery);
     }
 
     this.battery
         .getCharacteristic(global.Characteristic.BatteryLevel)
         .on('get', this._getBatteryLevel.bind(this));
-    
+
     this.battery
         .getCharacteristic(global.Characteristic.ChargingState)
         .on('get', this._getBatteryChargeState.bind(this));
@@ -36,26 +36,20 @@ function SurePetcarePetFlap(log, accessory, device, session, config) {
     this.battery
         .getCharacteristic(global.Characteristic.StatusLowBattery)
         .on('get', this._getBatteryLowLevel.bind(this));
-
-    this.accessory.updateReachability(true);
 }
 
-SurePetcarePetFlap.prototype = Object.create(SurePetcarePetFlap.prototype);
+SurePetcarePetFlap.prototype = Object.create(SurePetcareAccessory.prototype);
 
 SurePetcarePetFlap.prototype.pollStatus = function(data) {
-    for(index in data.data.devices) {
+    for (var index in data.data.devices) {
 
         var dev = data.data.devices[index];
 
-        if(dev.id == this.lock.id) {
+        if (dev.id == this.lock.id) {
             var state = dev.status.locking.mode;
             state = state >= 1 ? 1 : 0; //Make sure we are only 1 (locked) or 0 (unlocked).
-            this.service
-                .getCharacteristic(Characteristic.LockTargetState)
-                .setValue(state, null, "internal");
-            this.service
-                .getCharacteristic(Characteristic.LockCurrentState)
-                .setValue(state, null, "internal");
+            this.service.updateCharacteristic(global.Characteristic.LockTargetState, state);
+            this.service.updateCharacteristic(global.Characteristic.LockCurrentState, state);
 
             return;
         }
@@ -69,21 +63,17 @@ SurePetcarePetFlap.prototype._getLockState = function(callback) {
     });
 }
 
-SurePetcarePetFlap.prototype._setLockState = function(targetState, callback, context) {
-    if (context == "internal") return callback(null); // we set this state ourself, no need to react to it
-    
+SurePetcarePetFlap.prototype._setLockState = function(targetState, callback) {
     var self = this;
 
     //If we override locking mode in config, use that.
     var lock_mode = targetState;
-    if(targetState !== 0) {
+    if (targetState !== 0) {
         lock_mode = this.config.lock_mode ? this.config.lock_mode : targetState;
     }
-    
+
     this.session.setLock(this.lock.id, lock_mode, function(data) {
-        self.service
-          .getCharacteristic(Characteristic.LockCurrentState)
-          .setValue(targetState, null, "internal");
+        self.service.updateCharacteristic(global.Characteristic.LockCurrentState, targetState);
         callback(null);
     });
 }
@@ -97,7 +87,7 @@ SurePetcarePetFlap.prototype._getBatteryLevel = function(callback) {
 }
 
 SurePetcarePetFlap.prototype._getBatteryChargeState = function(callback) {
-    callback(2);
+    callback(null, global.Characteristic.ChargingState.NOT_CHARGEABLE);
 }
 
 SurePetcarePetFlap.prototype._getBatteryLowLevel = function(callback) {
@@ -108,7 +98,7 @@ SurePetcarePetFlap.prototype._getBatteryLowLevel = function(callback) {
         //See if battery is less than or equal to 25%
         //BATTERY_LEVEL_LOW = 1;
         //BATTERY_LEVEL_NORMAL = 0;
-        if(battery <= 25) {
+        if (battery <= 25) {
             low_level = 1;
         }
         callback(null, low_level);

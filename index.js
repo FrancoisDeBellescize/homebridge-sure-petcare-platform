@@ -29,7 +29,7 @@ module.exports = function (homebridge) {
 function SurePetcare(log, config, api) {
   console.log("Config is", config);
   this.log = log;
-  this.accessories = [];
+  this.accessories = {};
   this.api = api;
   // this.subscribed = false;
   var self = this;

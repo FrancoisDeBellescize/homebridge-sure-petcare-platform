@@ -42,6 +42,15 @@ lock_mode will default to 1 if not defined. You can change this value based on t
 * Pet Door Connect
 
 ## Change Log:
+### 0.2.0
+* Homebridge 2.0 compatibility (HAP-NodeJS 1.x)
+* Requires Node.js 22 or newer and Homebridge 1.8+ / 2.0
+* Removed deprecated `updateReachability()` calls (no longer exists in Homebridge 2.0)
+* Replaced removed `Service.BatteryService` with `Service.Battery`
+* Robust fallbacks for `AccessoryInformation` (Manufacturer, Model, SerialNumber, FirmwareRevision) to satisfy stricter HAP validation
+* Fixed invalid `ChargingState` callback (was passing the value as the error argument)
+* Fixed broken prototype chain on `SurePetcarePetFlap` and `SurePetcareOccupancySensor`
+
 ### 0.1.4 - Oct. 6, 2020
 * Wired in lock_mode to actually work becuase who needs to test code you write?
 
