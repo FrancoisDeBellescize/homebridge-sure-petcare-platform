@@ -12,31 +12,26 @@ function SurePetcareOccupancySensor(log, accessory, device, session, occupancy_f
     this.service
         .getCharacteristic(global.Characteristic.OccupancyDetected)
         .on('get', this._getOccupancy.bind(this));
-
-
-    this.accessory.updateReachability(true);
 }
 
-SurePetcareOccupancySensor.prototype = Object.create(SurePetcareOccupancySensor.prototype);
+SurePetcareOccupancySensor.prototype = Object.create(SurePetcareAccessory.prototype);
 
 SurePetcareOccupancySensor.prototype.pollStatus = function(data) {
     var self = this;
     var pets = data.data.pets;
 
-        for(var i in pets) {
-            var pet = pets[i];
-            if(pet.id == this.sensor.id) {
-                var where = pet.position.where == 2 ? 0 : 1;
-                if(self.occupancy_flipped) {
-                    where = where === 1 ? 0 : 1;
-                }
-                this.service
-                    .getCharacteristic(Characteristic.OccupancyDetected)
-                    .setValue(where);
-
-                return;
+    for (var i in pets) {
+        var pet = pets[i];
+        if (pet.id == this.sensor.id) {
+            var where = pet.position.where == 2 ? 0 : 1;
+            if (self.occupancy_flipped) {
+                where = where === 1 ? 0 : 1;
             }
+            this.service.updateCharacteristic(global.Characteristic.OccupancyDetected, where);
+
+            return;
         }
+    }
 }
 
 SurePetcareOccupancySensor.prototype._getOccupancy = function(callback) {
@@ -45,15 +40,15 @@ SurePetcareOccupancySensor.prototype._getOccupancy = function(callback) {
 
         var pets = data.data.pets;
 
-        for(var i in pets) {
+        for (var i in pets) {
             var pet = pets[i];
-            if(pet.id == self.sensor.id && pet.position) {
+            if (pet.id == self.sensor.id && pet.position) {
                 //Pet position is 1 for inside and 2 for outside.
                 //This needs to be 0 for no occupancy and 1 for occupancy
                 var where;
-                if(pet.position.where != undefined) {
+                if (pet.position.where != undefined) {
                     where = pet.position.where == 2 ? 0 : 1;
-                    if(self.occupancy_flipped) {
+                    if (self.occupancy_flipped) {
                         where = where === 1 ? 0 : 1;
                     }
                 } else {
@@ -61,7 +56,7 @@ SurePetcareOccupancySensor.prototype._getOccupancy = function(callback) {
                     console.log(pet);
                     console.log("Pet occupancy not found. If this error persists, consider turning off pet occupancy.");
                 }
-                
+
                 callback(null, where);
                 return;
             }

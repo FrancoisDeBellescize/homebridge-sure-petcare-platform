@@ -1,6 +1,7 @@
 {
   "name": "@francoisdebellescize/homebridge-sure-petcare-platform",
-  "version": "0.1.9",
+  "version": "0.2.0",
+  "displayName": "Sure Petcare",
   "description": "Enables Sure Petcare products (currently only doors) to work with Homekit. If you would like to see their other accessories supported feel free to reach out through this repo or to submit a pull request.",
   "main": "index.js",
   "scripts": {
@@ -15,8 +16,8 @@
     "homebridge-plugin"
   ],
   "engines": {
-    "node": ">=0.12.0",
-    "homebridge": ">=0.2.0"
+    "node": "^22.12.0 || ^24.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0-beta.0"
   },
   "author": "Wylan Swets",
   "license": "MIT",
