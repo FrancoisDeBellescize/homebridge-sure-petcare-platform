@@ -42,6 +42,9 @@ lock_mode will default to 1 if not defined. You can change this value based on t
 * Pet Door Connect
 
 ## Change Log:
+### 0.2.1
+* Clamp `BatteryLevel` to the 0–100 range to avoid HAP warnings when the upstream API reports out-of-bounds values (e.g. a slightly under-discharged battery yielding a negative percentage)
+
 ### 0.2.0
 * Homebridge 2.0 compatibility (HAP-NodeJS 1.x)
 * Requires Node.js 22 or newer and Homebridge 1.8+ / 2.0

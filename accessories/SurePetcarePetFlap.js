@@ -82,7 +82,7 @@ SurePetcarePetFlap.prototype._getBatteryLevel = function(callback) {
     var self = this;
     this.session.getLockStatus(this.lock.id, function(data) {
         var battery = self.session.translateBatteryToPercent(data.status.battery);
-        callback(null, battery);
+        callback(null, Math.max(0, Math.min(100, battery)));
     });
 }
 
